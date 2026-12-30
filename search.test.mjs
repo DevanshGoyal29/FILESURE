@@ -60,3 +60,11 @@ test('reject duplicate IDs', () => {
   const [header, line] = readFileSync('companies.csv', 'utf8').split('\n')
   assert.throws(() => parseCSV([header, line, line].join('\n')))
 })
+test('digit slips, joined names and swapped suffix letters', () => {
+  for (const q of ['Manthan L0gistics', 'ManthanLogistcs', 'Manthan Logistics Ptv Ltd', 'Manthan Logistics Pvt Ldt']) {
+    const twins = search(rows, q).filter(hit => hit.name === 'Manthan Logistics Private Limited')
+    assert.equal(twins.length, 5, q)
+    assert.ok(twins.every(hit => hit.close))
+  }
+  assert.ok(search(rows, 'EverlineFoodz')[0].former)
+})

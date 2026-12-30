@@ -74,6 +74,12 @@ function nameScore(name, q, words) {
   if (name.startsWith(q)) return 2
   if (name.includes(q)) return 4
   if (name.replaceAll(' ', '').includes(words.join(''))) return 5
+  // A joined query can span two words and still contain a typo.
+  if (words.length === 1 && q.length >= 8) {
+    const compact = name.replaceAll(' ', '')
+    if (q.length > name.split(' ')[0].length &&
+        [-1, 0, 1].some(delta => distance(q, compact.slice(0, q.length + delta)) <= 1)) return 11
+  }
   const available = name.split(' ')
   let cost = 0
   for (const word of words) {
@@ -88,6 +94,8 @@ function nameScore(name, q, words) {
           : Infinity
       if (word.length >= 5 && candidate.length > word.length && d > 1)
         d = distance(word, candidate.slice(0, word.length))
+      if (word.length === 3 && (candidate === 'private' || candidate === 'limited'))
+        d = Math.min(d, distance(word, candidate === 'private' ? 'pvt' : 'ltd'))
       if (d <= limit && d < best) {
         best = d
         index = i
@@ -106,7 +114,8 @@ export function search(rows, raw = '', state = '', status = '') {
     words = q.split(' '),
     number = words.join('').toUpperCase()
   if (raw.trim() && !q) return []
-  const byNumber = /\d/.test(q)
+  // A lone digit in a word is often a mistyped letter.
+  const byNumber = /^\d+$/.test(number) || /\d.*\d/.test(number) || /^[UL]\d/i.test(number)
   const hits = []
   for (const row of rows) {
     if ((state && state !== row.state) || (status && status !== row.status))

@@ -21,7 +21,7 @@ From the project directory, run `python3 -m http.server 8000` and visit http://l
 
 1. The browser fetches companies.csv once. parseCSV in search.mjs validates the fixed schema and unique CINs, then prepares normalized current and previous names.
 2. An input or filter change calls update in app.mjs. State and status must both match when selected. Empty input browses the filtered list.
-3. A digit sends the query through the CIN path. It accepts substrings or a full number within one edit. Names ignore case and punctuation and expand Pvt and Ltd. Exact names outrank prefixes, substrings, reordered terms and typo matches. The lower score of the two names wins, with a small penalty for former names.
+3. Numeric input, a U or L followed by a digit, or two or more digits trigger CIN matching. A single digit inside a name can still be a typo. It accepts substrings or a full number within one edit. Names ignore case and punctuation and expand Pvt and Ltd. Exact names outrank prefixes, substrings, reordered terms and typo matches. The lower score of the two names wins, with a small penalty for former names.
 4. For misspellings, distance counts insertions, deletions, substitutions and adjacent swaps. Short tokens get fewer edits. Each token consumes one candidate word. Extra unmatched words break fuzzy ties. The scores are ordering rules, not probabilities.
 5. render shows 15 records at a time using textContent. Dates use UTC to avoid calendar shifts. Indian grouping keeps capital amounts comparable. Narrow screens move fields below each identity.
 
