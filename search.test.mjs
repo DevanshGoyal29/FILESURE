@@ -1,0 +1,62 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { search, parseCSV } from './search.mjs'
+const rows = parseCSV(
+  readFileSync(new URL('./companies.csv', import.meta.url), 'utf8'),
+)
+test('complete directory and filters', () => {
+  assert.equal(search(rows, '  ').length, 600)
+  assert.equal(search(rows, '', '', 'Active').length, 339)
+  assert.equal(
+    search(rows, 'Manthan logistics', 'Telangana', 'Active').length,
+    2,
+  )
+  assert.equal(search(rows, 'everline foods', 'Karnataka').length, 0)
+})
+test('every current and former name returns its company', () => {
+  for (const row of rows)
+    for (const q of [row.name, row.old].filter(Boolean))
+      assert.ok(
+        search(rows, q).some((hit) => hit.id === row.id),
+        q,
+      )
+})
+test('every exact CIN ranks first', () => {
+  for (const row of rows)
+    assert.equal(search(rows, row.id.toLowerCase())[0].id, row.id)
+})
+test('spaced CIN, typo and last digits', () => {
+  for (const q of [
+    'U63241 UP 2023PTC100000',
+    'U63241UP2023PTC10000X',
+    '100000',
+  ])
+    assert.equal(search(rows, q)[0].id, rows[0].id)
+})
+test('near twins stay separate and rank ahead of longer variants', () => {
+  for (const q of ['Manthan Logistics Pvt. Ltd.', 'manthan logistcs pvt ltd']) {
+    const top = search(rows, q).slice(0, 5)
+    assert.equal(new Set(top.map((r) => r.id)).size, 5)
+    assert.ok(top.every((r) => r.name === 'Manthan Logistics Private Limited'))
+  }
+})
+test('transposed letters, incomplete words and old name typo', () => {
+  assert.ok(search(rows, 'manthna logstics').length >= 5)
+  assert.ok(search(rows, 'manthan logisit').length >= 5)
+  const hit = search(rows, 'everline foodz pvt ltd')[0]
+  assert.ok(hit.former && hit.close && hit.name.startsWith('Quillon Agro'))
+})
+test('nonsense, markup and oversized input', () => {
+  for (const q of [
+    '?!',
+    '<script>alert(1)</script>',
+    'zzzzzz',
+    'a'.repeat(10000),
+  ])
+    assert.equal(search(rows, q).length, 0)
+})
+test('reject duplicate IDs', () => {
+  const [header, line] = readFileSync('companies.csv', 'utf8').split('\n')
+  assert.throws(() => parseCSV([header, line, line].join('\n')))
+})

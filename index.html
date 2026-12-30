@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Company search · FileSure demo</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="wrap bar">
+      <strong
+        ><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
+          <path
+            fill="#9949ae"
+            d="M1 4Q1 1 4 1H18L29 12V30Q29 33 26 33H4Q1 33 1 30Z"
+          />
+          <path fill="#e6bcf1" d="M18 1V12H29" />
+          <path
+            stroke="white"
+            stroke-width="3"
+            fill="none"
+            d="m7 20 5 5 11-11"
+          /></svg
+        >FileSure</strong
+      >
+      <span>Demo directory</span>
+      <button id="help">Search tips <b>?</b></button>
+    </div>
+  </header>
+  <main>
+    <section>
+      <div class="wrap hero">
+        <h1>Company search</h1>
+        <p>
+          Find a company by its current name, former name or company number.
+        </p>
+        <form role="search">
+          <div class="field">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              type="search"
+              id="query"
+              aria-label="Company name, former name or company number"
+              placeholder="Search by name or CIN"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <kbd>/</kbd>
+          </div>
+          <select id="state" aria-label="State">
+            <option value="">All states</option>
+          </select>
+          <select id="status" aria-label="Status">
+            <option value="">All statuses</option>
+          </select>
+        </form>
+        <div class="examples">
+          Try <button>Manthan Logistics</button><button>Everline Foods</button
+          ><button>U63241UP2023PTC100000</button>
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      <div class="bar summary">
+        <h2 id="count" aria-live="polite">Loading companies…</h2>
+        <button id="reset" hidden>Clear all</button>
+      </div>
+      <div class="panel">
+        <div id="head" class="grid" hidden>
+          <span>Company &amp; CIN</span><span>State</span
+          ><span>Incorporated</span><span>Paid-up capital</span
+          ><span>Status</span>
+        </div>
+        <div id="results"></div>
+      </div>
+      <nav aria-label="Result pages" hidden>
+        <span id="range"></span><button id="prev">← Previous</button
+        ><button id="next">Next →</button>
+      </nav>
+      <footer>
+        FileSure assignment demo · All 600 companies are fictional.
+      </footer>
+    </div>
+  </main>
+  <dialog aria-labelledby="tips">
+    <form method="dialog"><button aria-label="Close tips">×</button></form>
+    <h2 id="tips">Search tips</h2>
+    <p>
+      Try <strong>Manthna Logistics</strong> to see spelling matches. Check the
+      CIN before choosing between similar names.
+    </p>
+    <p>
+      Search <strong>Everline Foods</strong> to find a company under its former
+      name. Pvt and Ltd work too.
+    </p>
+    <p>
+      Paste a full CIN or enter its last six digits. Full numbers allow one
+      typo. Select a state or status to narrow the list.
+    </p>
+    <p>Press / to focus search. Click a CIN to copy it.</p>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script type="module" src="app.mjs"></script>
+</html>
