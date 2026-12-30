@@ -68,3 +68,52 @@ test('digit slips, joined names and swapped suffix letters', () => {
   }
   assert.ok(search(rows, 'EverlineFoodz')[0].former)
 })
+
+test('documented former-name example shows the correct identity and reason', () => {
+  const hits = search(rows, 'Everline Foodz')
+  assert.equal(hits.length, 1)
+  const [hit] = hits
+  assert.equal(hit.id, 'U91543WB1991PTC100411')
+  assert.equal(hit.old, 'Everline Foods Pvt Ltd')
+  assert.equal(hit.name, 'Quillon Agro India Private Limited')
+  assert.ok(hit.close && hit.former)
+  assert.equal(search(rows, 'Everline Foods')[0].close, false)
+})
+
+test('all state and status intersections preserve each eligible CIN exactly once', () => {
+  const states = new Set(rows.map(row => row.state))
+  const statuses = new Set(rows.map(row => row.status))
+  assert.equal(states.size, 10)
+  assert.equal(statuses.size, 4)
+  for (const state of states) {
+    for (const status of statuses) {
+      const expected = rows.filter(row => row.state === state && row.status === status)
+      const hits = search(rows, '', state, status)
+      assert.deepEqual(hits.map(row => row.id).sort(), expected.map(row => row.id).sort())
+    }
+  }
+})
+
+test('reordered terms and combined filters keep both Telangana companies', () => {
+  const ids = ['U16488TG1997PTC100685', 'U98736TG2000PTC157129']
+  for (const q of ['Logistics Manthan', 'Manthna Logistics', 'Manthan L0gistics']) {
+    const hits = search(rows, q, 'Telangana', 'Active')
+    assert.deepEqual(hits.map(row => row.id), ids)
+  }
+})
+
+test('CIN suggestions distinguish a transposition from an exact match', () => {
+  const id = 'U63241UP2023PTC100000'
+  for (const q of ['U62341UP2023PTC100000', 'U63241UP203PTC100000', 'U63241UP2023PTC10000X']) {
+    const [hit] = search(rows, q)
+    assert.equal(hit.id, id)
+    assert.ok(hit.close)
+  }
+  assert.equal(search(rows, id)[0].close, false)
+})
+
+test('input limit includes spaces and accepts exactly 100 characters', () => {
+  const q = 'Everline Foods'.padEnd(100)
+  assert.equal(search(rows, q).length, 1)
+  assert.equal(search(rows, q + ' ').length, 0)
+})
